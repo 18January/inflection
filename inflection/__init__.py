@@ -49,7 +49,7 @@ SINGULARS: RegexReplaceList = [
     (r"(?i)(matr)ices$", r'\1ix'),
     (r"(?i)(vert|ind)ices$", r'\1ex'),
     (r"(?i)(passer)sby$", r'\1by'),
-    (r"(?i)^(ox)en", r'\1'),
+    (r"(?i)^(ox)en$", r'\1'),
     (r"(?i)(alias|status|bias|atlas|(?:^|_)gas)(es)?$", r'\1'),
     (r"(?i)(octop|vir)(us|i)$", r'\1us'),
     (r"(?i)^(a)x[ie]s$", r'\1xis'),
@@ -280,11 +280,16 @@ def parameterize(string: str, separator: str = '-') -> str:
     if separator:
         re_sep = re.escape(separator)
         # No more than one of the separator in a row.
-        string = re.sub(r'%s{2,}' % re_sep, lambda match: separator, string)
+        string = re.sub(r'(?:%s){2,}' % re_sep, lambda match: separator, string)
         # Remove leading/trailing separator.
         string = re.sub(r"(?i)^{sep}|{sep}$".format(sep=re_sep), '', string)
 
     return string.lower()
+
+
+def _uncountable(word: str) -> bool:
+    # An underscore separates words in a table name, unlike a regex word boundary.
+    return re.split(r"[\W_]+", word.lower())[-1] in UNCOUNTABLES
 
 
 def pluralize(word: str) -> str:
@@ -303,7 +308,9 @@ def pluralize(word: str) -> str:
         'CamelOctopi'
 
     """
-    if not word or word.lower() in UNCOUNTABLES:
+    if re.search(r"(?i)(?:^|[\W_])(?:german|gulf)$", word):
+        return word + 's'
+    if not word or _uncountable(word):
         return word
     else:
         for rule, replacement in PLURALS:
@@ -330,10 +337,10 @@ def singularize(word: str) -> str:
         'CamelOctopus'
 
     """
-    for inflection in UNCOUNTABLES:
-        if re.search(r'(?i)\b(%s)\Z' % inflection, word):
-            return word
-
+    if re.search(r"(?i)(?:^|[\W_])(?:ties|drives|canoes)$", word):
+        return word[:-1]
+    if _uncountable(word):
+        return word
     for rule, replacement in SINGULARS:
         if re.search(rule, word):
             return re.sub(rule, replacement, word)
@@ -438,3 +445,4 @@ _irregular('zombie', 'zombies')
 _irregular('goose', 'geese')
 _irregular('mongoose', 'mongooses')
 _irregular('foot', 'feet')
+_irregular('tooth', 'teeth')
