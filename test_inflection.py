@@ -496,3 +496,34 @@ def test_singular_nouns_ending_in_single_s(singular: str, plural: str) -> None:
     assert inflection.singularize(plural) == singular
     assert inflection.pluralize(singular) == plural
     assert inflection.pluralize(plural) == plural
+
+
+CASES = [
+    ("singularize", ("oxenford",), "oxenford"),
+    ("singularize", ("oxen",), "ox"),
+    ("singularize", ("ties",), "tie"),
+    ("singularize", ("cities",), "city"),
+    ("singularize", ("drives",), "drive"),
+    ("singularize", ("knives",), "knife"),
+    ("singularize", ("canoes",), "canoe"),
+    ("singularize", ("potatoes",), "potato"),
+    ("pluralize", ("German",), "Germans"),
+    ("pluralize", ("fireman",), "firemen"),
+    ("pluralize", ("gulf",), "gulfs"),
+    ("pluralize", ("wolf",), "wolves"),
+    ("pluralize", ("tooth",), "teeth"),
+    ("singularize", ("teeth",), "tooth"),
+    ("tableize", ("FreshFish",), "fresh_fish"),
+    ("singularize", ("blue_jeans",), "blue_jeans"),
+    ("tableize", ("GoldPrice",), "gold_prices"),
+    ("parameterize", ("a_-_-b", "_-"), "a_-b"),
+    ("parameterize", ("a--b",), "a-b"),
+    ("ordinalize", (-11,), "-11th"),
+    ("underscore", ("NewOrder",), "new_order"),
+    ("camelize", ("foo_bar",), "FooBar"),
+]
+
+
+@pytest.mark.parametrize("name,args,expected", CASES)
+def test_conversion(name: str, args: tuple, expected: str) -> None:
+    assert getattr(inflection, name)(*args) == expected
