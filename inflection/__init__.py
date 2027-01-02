@@ -308,7 +308,7 @@ def pluralize(word: str) -> str:
         'CamelOctopi'
 
     """
-    if re.search(r"(?i)(?:^|[\W_])(?:german|gulf)$", word):
+    if re.search(r"(?i)(?:^|[\W_])(?:german|gulf|safe|cafe)$", word):
         return word + 's'
     if not word or _uncountable(word):
         return word
@@ -337,7 +337,10 @@ def singularize(word: str) -> str:
         'CamelOctopus'
 
     """
-    if re.search(r"(?i)(?:^|[\W_])(?:ties|drives|canoes)$", word):
+    if re.search(
+        r"(?i)(?:^|[\W_])(?:ties|drives|canoes|safes|cafes|cookies|brownies|pies)$",
+        word,
+    ):
         return word[:-1]
     if _uncountable(word):
         return word
