@@ -300,6 +300,11 @@ _REGULAR_S = frozenset((
     "shockwave sieve skydive sleeve smoothie softie soundwave stove "
     "sweetie swerve techie tie tiptoe toe valve veggie wave weave woe"
 ).split())
+_REGULAR_ES = frozenset((
+    "abacus bonus campus canvas census chorus circus crocus genius "
+    "hibiscus ibis lens mantis metropolis pelvis platypus prospectus "
+    "rhinoceros sinus surplus trellis walrus"
+).split())
 
 
 def _last_word(word: str) -> str:
@@ -327,6 +332,8 @@ def pluralize(word: str) -> str:
         return word
     if noun in _REGULAR_S:
         return word + 's'
+    if noun in _REGULAR_ES:
+        return word + 'es'
     for rule, replacement in PLURALS:
         if re.search(rule, word):
             return re.sub(rule, replacement, word)
@@ -354,6 +361,10 @@ def singularize(word: str) -> str:
     noun = _last_word(word)
     if noun in UNCOUNTABLES:
         return word
+    if noun in _REGULAR_ES:
+        return word
+    if noun.endswith('es') and noun[:-2] in _REGULAR_ES:
+        return word[:-2]
     if noun.endswith('s') and noun[:-1] in _REGULAR_S:
         return word[:-1]
     for rule, replacement in SINGULARS:
