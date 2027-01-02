@@ -290,11 +290,12 @@ def parameterize(string: str, separator: str = '-') -> str:
 # These nouns take a regular suffix despite matching an irregular rule.
 # Match the last word only, so "pie" does not affect "copies".
 _REGULAR_S = frozenset((
-    "abrasive adhesive aftershave airwave alcove brainwave brownie cafe "
-    "canoe cave clove cookie cove curve dive dove drive enclave explosive "
-    "german glove grave groove grove gulf heatwave knave mangrove "
-    "microwave nerve octave olive pie rave safe shockwave sieve skydive "
-    "sleeve soundwave stove swerve tie valve wave weave"
+    "abrasive adhesive aftershave airwave alcove backhoe brainwave brownie "
+    "cafe canoe cave clove cookie cove curve dive doe dove drive enclave "
+    "explosive floe foe german glove grave groove grove gulf heatwave hoe "
+    "knave mangrove microwave nerve oboe octave olive pie rave safe "
+    "shockwave sieve skydive sleeve soundwave stove swerve tie tiptoe toe "
+    "valve wave weave woe"
 ).split())
 
 
