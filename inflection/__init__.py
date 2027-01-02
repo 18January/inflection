@@ -287,9 +287,28 @@ def parameterize(string: str, separator: str = '-') -> str:
     return string.lower()
 
 
-def _uncountable(word: str) -> bool:
-    # An underscore separates words in a table name, unlike a regex word boundary.
-    return re.split(r"[\W_]+", word.lower())[-1] in UNCOUNTABLES
+# These nouns take a regular suffix despite matching an irregular rule.
+# Match the last word only, so "pie" does not affect "copies".
+_REGULAR_S = frozenset((
+    "abrasive adhesive aftershave airwave alcove auntie backhoe birdie "
+    "bogie bookie bowtie brainwave brownie caddie cafe calorie canoe cave "
+    "clove collie cookie cove curve cutie dive doe doggie dove drive "
+    "enclave explosive floe foe foodie freebie genie german glove goalie "
+    "grave groove groupie grove gulf heatwave hippie hoe hoodie indie "
+    "junkie knave magpie mangrove microwave necktie nerve newbie oboe "
+    "octave oldie olive pie pixie prairie quickie rave rookie safe selfie "
+    "shockwave sieve skydive sleeve smoothie softie soundwave stove "
+    "sweetie swerve techie tie tiptoe toe valve veggie wave weave woe"
+).split())
+_REGULAR_ES = frozenset((
+    "abacus bonus campus canvas census chorus circus crocus genius "
+    "hibiscus ibis lens mantis metropolis pelvis platypus prospectus "
+    "rhinoceros sinus surplus trellis walrus"
+).split())
+
+
+def _last_word(word: str) -> str:
+    return re.split(r"[\W_]+", word.lower())[-1]
 
 
 def pluralize(word: str) -> str:
@@ -308,15 +327,17 @@ def pluralize(word: str) -> str:
         'CamelOctopi'
 
     """
-    if re.search(r"(?i)(?:^|[\W_])(?:german|gulf|safe|cafe)$", word):
+    noun = _last_word(word)
+    if not word or noun in UNCOUNTABLES:
+        return word
+    if noun in _REGULAR_S:
         return word + 's'
-    if not word or _uncountable(word):
-        return word
-    else:
-        for rule, replacement in PLURALS:
-            if re.search(rule, word):
-                return re.sub(rule, replacement, word)
-        return word
+    if noun in _REGULAR_ES:
+        return word + 'es'
+    for rule, replacement in PLURALS:
+        if re.search(rule, word):
+            return re.sub(rule, replacement, word)
+    return word
 
 
 def singularize(word: str) -> str:
@@ -337,13 +358,15 @@ def singularize(word: str) -> str:
         'CamelOctopus'
 
     """
-    if re.search(
-        r"(?i)(?:^|[\W_])(?:ties|drives|canoes|safes|cafes|cookies|brownies|pies)$",
-        word,
-    ):
-        return word[:-1]
-    if _uncountable(word):
+    noun = _last_word(word)
+    if noun in UNCOUNTABLES:
         return word
+    if noun in _REGULAR_ES:
+        return word
+    if noun.endswith('es') and noun[:-2] in _REGULAR_ES:
+        return word[:-2]
+    if noun.endswith('s') and noun[:-1] in _REGULAR_S:
+        return word[:-1]
     for rule, replacement in SINGULARS:
         if re.search(rule, word):
             return re.sub(rule, replacement, word)
